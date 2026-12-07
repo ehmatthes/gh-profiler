@@ -226,12 +226,14 @@ def _pr_activity_summary():
     if pdata.opened_count_external == 0:
         return summary
 
+    external_prs = "PR" if pdata.opened_count_external == 1 else "PRs"
+
     # Only show merged if it's a good sign.
     if pdata.flag_merged_pr == flags.green_flag:
-        summary += f"   {pdata.flag_merged_pr} {pdata.merged_count_external} of {pdata.opened_count_external} external PRs merged in the last 21 days.\n"
+        summary += f"   {pdata.flag_merged_pr} {pdata.merged_count_external} of {pdata.opened_count_external} external {external_prs} merged in the last 21 days.\n"
 
     # Include number closed for everyone.
-    summary += f"   {pdata.flag_closed_pr} {pdata.closed_count_external} of {pdata.opened_count_external} external PRs closed without merging in the last 21 days.\n"
+    summary += f"   {pdata.flag_closed_pr} {pdata.closed_count_external} of {pdata.opened_count_external} external {external_prs} closed without merging in the last 21 days.\n"
 
     return summary
 
@@ -241,11 +243,13 @@ def _issue_activity_summary():
     if pdata.new_issue_count == 0:
         return f"   {flags.green_flag} No new issues opened in the last 21 days.\n"
 
-    summary = f"   {pdata.new_issue_count} new issues opened in the last 21 days.\n"
+    new_issues = "issue" if pdata.new_issue_count == 1 else "issues"
+    summary = f"   {pdata.new_issue_count} new {new_issues} opened in the last 21 days.\n"
     summary += f"      {pdata.issues_owned} opened in repos the user owns.\n"
     summary += f"      {pdata.issues_orgs} opened in repos in publicly associated orgs.\n"
     summary += f"      {pdata.issues_external} opened in external repos.\n\n"
-    summary += f"   {pdata.flag_issues_not_planned} {pdata.issues_not_planned} external issues closed as NOT_PLANNED.\n"
+    not_planned_issues = "issue" if pdata.issues_not_planned == 1 else "issues"
+    summary += f"   {pdata.flag_issues_not_planned} {pdata.issues_not_planned} external {not_planned_issues} closed as NOT_PLANNED.\n"
 
     # Repeated issues:
     if pdata.total_repeats == 0:

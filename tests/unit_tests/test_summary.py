@@ -1,5 +1,7 @@
 """Tests for the summary that's generated."""
 
+import pytest
+
 from gh_profiler.utils import summary_utils
 from gh_profiler.utils.profile_data import profile_data as pdata
 from reference_files import reference_summaries
@@ -32,6 +34,30 @@ def test_no_issue_activity():
     assert "🟢 No new issues opened in the last 21 days." in summary
     assert "issues closed as NOT_PLANNED." not in summary
     assert "issues opened with the same title:" not in summary
+
+
+@pytest.mark.parametrize(("count", "noun"), [(1, "issue"), (2, "issues")])
+def test_issue_summary_inflects_counted_issues(monkeypatch, count, noun):
+    monkeypatch.setattr(pdata, "new_issue_count", count)
+    monkeypatch.setattr(pdata, "issues_not_planned", count)
+
+    summary = summary_utils._get_summary()
+
+    assert f"{count} new {noun} opened in the last 21 days." in summary
+    assert f"{count} external {noun} closed as NOT_PLANNED." in summary
+
+
+def test_pr_summary_uses_singular_for_one_external_pr(monkeypatch):
+    monkeypatch.setattr(pdata, "opened_count", 2)
+    monkeypatch.setattr(pdata, "opened_count_external", 1)
+    monkeypatch.setattr(pdata, "merged_count_external", 0)
+    monkeypatch.setattr(pdata, "closed_count_external", 1)
+
+    summary = summary_utils._get_summary()
+
+    assert "2 PRs opened in the last 21 days." in summary
+    assert "1 of 1 external PR closed without merging in the last 21 days." in summary
+
 
 def test_summary_orgs():
     """Test that a user's orgs shows up in the summary."""
